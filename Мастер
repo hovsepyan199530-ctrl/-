@@ -1,0 +1,43 @@
+import asyncio
+from aiogram import Bot, Dispatcher, types
+from aiogram.filters import Command
+
+# Вставьте сюда токен от @BotFather
+API_TOKEN = "YOUR_BOT_TOKEN"
+
+bot = Bot(token=API_TOKEN)
+dp = Dispatcher()
+
+@dp.message(Command("start"))
+async def cmd_start(message: types.Message):
+    kb = [
+        ["Записаться", "Услуги и цены"],
+        ["Свободные окна", "Отзывы"]
+    ]
+    keyboard = types.ReplyKeyboardMarkup(keyboard=kb, resize_keyboard=True)
+    await message.answer(
+        "Привет! Это бот Макса. Чем могу помочь?",
+        reply_markup=keyboard
+    )
+
+@dp.message()
+async def handle_message(message: types.Message):
+    text = message.text.lower()
+    if "записаться" in text:
+        kb = [["Стрижка", "Маникюр"], ["Окрашивание", "Другое"]]
+        keyboard = types.ReplyKeyboardMarkup(keyboard=kb, resize_keyboard=True)
+        await message.answer("Какую услугу хотите?", reply_markup=keyboard)
+    elif "услуги" in text or "цены" in text:
+        await message.answer("Услуги и цены: \n- Стрижка — 1500 ₽\n- Маникюр — 2000 ₽\n- Окрашивание — 3500 ₽")
+    elif "свободные" in text:
+        await message.answer("Свободные окна: завтра 10:00, 12:00, 14:00. Напишите, какое время удобно.")
+    elif "отзывы" in text:
+        await message.answer("Отзывы: 5/5, клиенты хвалят скорость и аккуратность. Хотите почитать подробнее?")
+    else:
+        await message.answer("Сейчас не могу решить автоматически. Передам Максу — он ответит в ближайшее время.")
+
+async def main():
+    await dp.start_polling(bot)
+
+if __name__ == "__main__":
+    asyncio.run(main())
